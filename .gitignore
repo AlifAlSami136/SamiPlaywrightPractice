@@ -154,3 +154,15 @@ vite.config.ts.timestamp-*
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Static JSON files containing local secrets or credentials
+config/local.json
+config/secrets.json
+*.local.json
+
+# Dynamic JSON files generated at runtime (tokens, state, test output)
+.auth/*.json
+storageState*.json
+tmp/*.json
+reports/*.json
+test-results/
