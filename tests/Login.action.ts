@@ -1,57 +1,49 @@
-import {Page , Locator } from "@playwright/test";
+import { Page } from '@playwright/test';
+import { LoginHelper } from '@root/Utilities/Helper/Login.helper';
+import { env } from '@root/Utilities/config/env.config';
+import { validCredentials, generateUnregisteredUsername } from '@root/Utilities/testData/login.data';
 
-export class LoginPage {
+export default class LoginAction {
+  private loginHelper: LoginHelper;
 
- readonly LoginFeature: {
+  constructor(page: Page) {
+    this.loginHelper = new LoginHelper(page);
+  }
 
+  async LoginPageShouldShowAllExpectedElements(): Promise<void> {
+    await this.loginHelper.GoToLoginPage();
+  }
 
-readonly loginButton: Locator;
-readonly userNameInput: Locator;
-readonly passwordInput: Locator;
-readonly forgotPasswordLink: Locator;
-readonly loginSubmitButton: Locator;
+  async UserShouldLoginWithValidCredentials(): Promise<void> {
+    await this.loginHelper.LoginWithCredentials(validCredentials.username, validCredentials.password);
+    await this.loginHelper.AssertLoggedIntoDashboard();
+  }
 
-};
-readonly HeaderLinks: {
-    readonly logoutButton: Locator:
-    readonly accountLink: Locator;
-};
+  async UserShouldSeeErrorWithWrongPassword(): Promise<void> {
+    await this.loginHelper.LoginWithCredentials(validCredentials.username, env.WRONG_PASSWORD);
+    await this.loginHelper.AssertInvalidCredentialsError();
+  }
 
-readonly ErrorMessages: {
-    readonly wrongUserNameOrPasswordError: Locator;
-    readonly emailFieldError: Locator;
-    readonly passwordFieldError: Locator:
-};
+  async UserShouldSeeErrorWithUnregisteredUsername(): Promise<void> {
+    await this.loginHelper.LoginWithCredentials(generateUnregisteredUsername(), validCredentials.password);
+    await this.loginHelper.AssertInvalidCredentialsError();
+  }
 
-constructor(private page: page){
+  async UserShouldSeeErrorWithEmptyUsername(): Promise<void> {
+    await this.loginHelper.GoToLoginPage();
+    await this.loginHelper.EnterCredentials('', validCredentials.password);
+    await this.loginHelper.SubmitLogin();
+    await this.loginHelper.AssertUsernameRequiredError();
+  }
 
-this.LoginFeature= {
-    loginButton: this.page.locator("button[type='submit']");
-    userNameInput: this.page.locator("input[placeholder='Username']");
-    forgotPasswordLink: this.page.locator(".oxd-text.oxd-text--p.orangehrm-login-forgot-header");
-        loginSubmitButton: this.page.locator("button[type='submit']");
+  async UserShouldBeAbleToOpenForgotPasswordPage(): Promise<void> {
+    await this.loginHelper.GoToLoginPage();
+    await this.loginHelper.OpenForgotPasswordPage();
+  }
 
+  async UserShouldBeAbleToLoginAndThenLogout(): Promise<void> {
+    await this.loginHelper.LoginWithCredentials(validCredentials.username, validCredentials.password);
+    await this.loginHelper.AssertLoggedIntoDashboard();
+    await this.loginHelper.Logout();
+  }
 }
-
-this.HeaderLinks = {
-    logoutButton: this.page.locator("body > div:nth-child(3) > div:nth-child(1) > div:nth-child(1) > header:nth-child(2) > div:nth-child(1) > div:nth-child(3) > ul:nth-child(1) > li:nth-child(1) > ul:nth-child(2) > li:nth-child(4) > a:nth-child(1)"),
-      accountLink: this.page.locator(".oxd-userdropdown-tab"),
-
-}
-
-this.ErrorMessages = {
-       wrongUserNameOrPasswordError: this.page.Locator("div[role='alert']");
-     passwordFieldError: this.page.Locator(".oxd-text.oxd-text--span.oxd-input-field-error-message.oxd-input-group__message"):
-emailFieldError: this.page.Locator("body > div:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(3) > form:nth-child(2) > div:nth-child(3) > div:nth-child(1) > span:nth-child(3)");
-
-
-}
-
-
-
-}
-
-
-
-}
-

@@ -1,1 +1,1 @@
-export * from "@root/PageObjectModel/Login.page";
+export * from '@root/PageObjectModel/Login.page';
